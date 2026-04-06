@@ -2,9 +2,7 @@ import { useCallback } from "react";
 import { useLocation } from "wouter";
 import teslaPng from "@/assets/tesla.png";
 import lincolnPng from "@/assets/lincoln.png";
-import einsteinPng from "@/assets/einstein.png";
 import gandhiPng from "@/assets/gandhi.png";
-import cleopatraPng from "@/assets/cleopatra.png";
 import bgHero from "@/assets/bg-hero.png";
 
 const FIGURES = [
@@ -27,15 +25,6 @@ const FIGURES = [
     description: "Uniter of a nation, abolisher of slavery",
   },
   {
-    id: "einstein",
-    name: "Einstein",
-    fullName: "Albert Einstein",
-    years: "1879–1955",
-    title: "Theoretical Physicist",
-    image: einsteinPng,
-    description: "Architect of relativity, philosopher of the cosmos",
-  },
-  {
     id: "gandhi",
     name: "Gandhi",
     fullName: "Mahatma Gandhi",
@@ -43,15 +32,6 @@ const FIGURES = [
     title: "Father of the Nation",
     image: gandhiPng,
     description: "Champion of nonviolence, liberator of India",
-  },
-  {
-    id: "cleopatra",
-    name: "Cleopatra",
-    fullName: "Cleopatra VII",
-    years: "69–30 BC",
-    title: "Queen of Egypt",
-    image: cleopatraPng,
-    description: "Last pharaoh, ruler of the ancient world",
   },
 ];
 
@@ -162,7 +142,7 @@ export default function Landing() {
         </div>
 
         {/* Figure Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 max-w-7xl w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl w-full">
           {FIGURES.map((fig) => (
             <div
               key={fig.id}
@@ -251,13 +231,37 @@ export default function Landing() {
 
         {/* Footer */}
         <div className="mt-16 text-center">
-          <div className="gold-divider w-48 mx-auto mb-5" />
+          <div className="gold-divider w-48 mx-auto mb-6" />
           <p
-            className="text-sm italic tracking-wider"
+            className="text-xs tracking-wider mb-3"
             style={{ color: "#4a3a25" }}
           >
-            Powered by ElevenLabs Conversational AI &middot; Allow microphone access when prompted
+            Allow microphone access when prompted &middot; Works best on Chrome &amp; Safari
           </p>
+          <div className="flex items-center justify-center gap-2 flex-wrap">
+            <span className="text-sm italic" style={{ color: "#5a4a30" }}>
+              Powered by
+            </span>
+            <a
+              href="https://elevenlabs.io"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-semibold tracking-wide transition-opacity duration-200 hover:opacity-80"
+              style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
+            >
+              ElevenLabs
+            </a>
+            <span className="text-sm" style={{ color: "#5a4a30" }}>×</span>
+            <a
+              href="https://replit.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-semibold tracking-wide transition-opacity duration-200 hover:opacity-80"
+              style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
+            >
+              Replit
+            </a>
+          </div>
         </div>
       </div>
     </div>

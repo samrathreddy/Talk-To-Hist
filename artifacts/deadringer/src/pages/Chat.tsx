@@ -3,9 +3,7 @@ import { useParams, useLocation } from "wouter";
 import { useConversation } from "@elevenlabs/react";
 import teslaPng from "@/assets/tesla.png";
 import lincolnPng from "@/assets/lincoln.png";
-import einsteinPng from "@/assets/einstein.png";
 import gandhiPng from "@/assets/gandhi.png";
-import cleopatraPng from "@/assets/cleopatra.png";
 import bgHero from "@/assets/bg-hero.png";
 
 interface TranscriptEntry {
@@ -41,14 +39,6 @@ const FIGURE_META: Record<
     title: "16th US President",
     image: lincolnPng,
   },
-  einstein: {
-    name: "Einstein",
-    fullName: "Albert Einstein",
-    initial: "E",
-    era: "1879–1955",
-    title: "Theoretical Physicist",
-    image: einsteinPng,
-  },
   gandhi: {
     name: "Gandhi",
     fullName: "Mahatma Gandhi",
@@ -56,14 +46,6 @@ const FIGURE_META: Record<
     era: "1869–1948",
     title: "Father of the Nation",
     image: gandhiPng,
-  },
-  cleopatra: {
-    name: "Cleopatra",
-    fullName: "Cleopatra VII",
-    initial: "C",
-    era: "69–30 BC",
-    title: "Queen of Egypt",
-    image: cleopatraPng,
   },
 };
 
