@@ -1,6 +1,101 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { useConversation } from "@elevenlabs/react";
+
+function LeaveWarningDialog({
+  figureName,
+  onStay,
+  onEnd,
+}: {
+  figureName: string;
+  onStay: () => void;
+  onEnd: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)" }}
+    >
+      <div
+        className="relative mx-4 max-w-md w-full rounded-lg p-8 text-center"
+        style={{
+          background: "rgba(15,10,5,0.97)",
+          border: "1px solid #c9a84c",
+          boxShadow: "0 0 60px rgba(201,168,76,0.25), 0 0 120px rgba(201,168,76,0.1)",
+        }}
+      >
+        {/* Ornament top */}
+        <div
+          className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-5 border"
+          style={{
+            background: "rgba(201,168,76,0.08)",
+            borderColor: "#c9a84c",
+          }}
+        >
+          <span style={{ color: "#c9a84c", fontSize: 18 }}>?</span>
+        </div>
+
+        <h2
+          className="text-xl font-bold tracking-widest mb-3"
+          style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
+        >
+          END THE SÉANCE?
+        </h2>
+        <div
+          className="w-32 mx-auto mb-4"
+          style={{ height: 1, background: "linear-gradient(90deg, transparent, #c9a84c, transparent)" }}
+        />
+        <p
+          className="text-base italic leading-relaxed mb-7"
+          style={{ color: "#9a8860" }}
+        >
+          {figureName} is still speaking with you.
+          <br />
+          Leaving will end this session permanently.
+        </p>
+
+        <div className="flex gap-3">
+          <button
+            onClick={onStay}
+            className="flex-1 py-3 text-sm font-bold tracking-widest rounded border transition-all duration-200"
+            style={{
+              background: "rgba(201,168,76,0.12)",
+              borderColor: "#c9a84c",
+              color: "#c9a84c",
+              fontFamily: "'Cinzel', serif",
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.background = "rgba(201,168,76,0.25)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.background = "rgba(201,168,76,0.12)";
+            }}
+          >
+            STAY
+          </button>
+          <button
+            onClick={onEnd}
+            className="flex-1 py-3 text-sm font-bold tracking-widest rounded border transition-all duration-200"
+            style={{
+              background: "rgba(139,0,0,0.15)",
+              borderColor: "#8b0000",
+              color: "#ff5555",
+              fontFamily: "'Cinzel', serif",
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.background = "rgba(139,0,0,0.3)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.background = "rgba(139,0,0,0.15)";
+            }}
+          >
+            END CALL
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 import teslaPng from "@/assets/tesla.png";
 import lincolnPng from "@/assets/lincoln.png";
 import gandhiPng from "@/assets/gandhi.png";
@@ -77,6 +172,8 @@ export default function Chat() {
 
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showLeaveWarning, setShowLeaveWarning] = useState(false);
+  const [pendingDest, setPendingDest] = useState<string | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   const conversation = useConversation({
@@ -125,6 +222,48 @@ export default function Chat() {
   useEffect(() => {
     if (!meta) navigate("/");
   }, [meta, navigate]);
+
+  // Warn on browser-level navigation (refresh / close tab) while in a call
+  useEffect(() => {
+    const active = status === "connected" || status === "connecting";
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (active) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [status]);
+
+  // Try to navigate — show warning if a call is active
+  const tryNavigate = useCallback(
+    (dest: string) => {
+      if (status === "connected" || status === "connecting") {
+        setPendingDest(dest);
+        setShowLeaveWarning(true);
+      } else {
+        navigate(dest);
+      }
+    },
+    [status, navigate]
+  );
+
+  const handleStay = useCallback(() => {
+    setShowLeaveWarning(false);
+    setPendingDest(null);
+  }, []);
+
+  const handleEndAndLeave = useCallback(async () => {
+    setShowLeaveWarning(false);
+    try {
+      await conversation.endSession();
+    } catch {
+      // ignore
+    }
+    navigate(pendingDest ?? "/");
+    setPendingDest(null);
+  }, [conversation, navigate, pendingDest]);
 
   const startConversation = useCallback(async () => {
     if (!figure) return;
@@ -189,6 +328,15 @@ export default function Chat() {
       className="min-h-screen flex flex-col"
       style={{ background: "#080808", color: "#e8d9b5" }}
     >
+      {/* Leave warning dialog */}
+      {showLeaveWarning && meta && (
+        <LeaveWarningDialog
+          figureName={meta.name}
+          onStay={handleStay}
+          onEnd={handleEndAndLeave}
+        />
+      )}
+
       {/* Background */}
       <div
         className="fixed inset-0 z-0"
@@ -213,7 +361,7 @@ export default function Chat() {
       >
         <div className="flex items-center gap-4">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => tryNavigate("/")}
             className="text-sm tracking-widest hover:opacity-70 transition-opacity"
             style={{ color: "#8a6e2f", fontFamily: "'Cinzel', serif" }}
           >
