@@ -1,0 +1,38 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "tr9pI5ClhQgflYxZJVo-E"
+uri = "file://artifacts/deadringer/src/assets/tesla.png"
+type = "image"
+title = "nikola-tesla-portrait"
+
+[[generated]]
+id = "703zAz15Dc2_ZTU5_O_eA"
+uri = "file://artifacts/deadringer/src/assets/lincoln.png"
+type = "image"
+title = "abraham-lincoln-portrait"
+
+[[generated]]
+id = "jOaVKj_I0M1CfooxGTbg0"
+uri = "file://artifacts/deadringer/src/assets/einstein.png"
+type = "image"
+title = "albert-einstein-portrait"
+
+[[generated]]
+id = "8CxhxTwTNdaiFysBkTvmu"
+uri = "file://artifacts/deadringer/src/assets/gandhi.png"
+type = "image"
+title = "gandhi-portrait"
+
+[[generated]]
+id = "-cwPPwnlRe58RFlYVYAPE"
+uri = "file://artifacts/deadringer/src/assets/cleopatra.png"
+type = "image"
+title = "cleopatra-portrait"
+
+[[generated]]
+id = "Qa68DXWNREhm4YiKOTIun"
+uri = "file://artifacts/deadringer/src/assets/bg-hero.png"
+type = "image"
+title = "gothic-cathedral-background"

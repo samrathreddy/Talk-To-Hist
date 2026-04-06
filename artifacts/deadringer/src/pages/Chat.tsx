@@ -1,47 +1,69 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { useConversation } from "@elevenlabs/react";
+import teslaPng from "@/assets/tesla.png";
+import lincolnPng from "@/assets/lincoln.png";
+import einsteinPng from "@/assets/einstein.png";
+import gandhiPng from "@/assets/gandhi.png";
+import cleopatraPng from "@/assets/cleopatra.png";
+import bgHero from "@/assets/bg-hero.png";
 
 interface TranscriptEntry {
   id: string;
   role: "user" | "agent";
   text: string;
-  timestamp: Date;
 }
 
 const FIGURE_META: Record<
   string,
-  { name: string; fullName: string; initial: string; era: string }
+  {
+    name: string;
+    fullName: string;
+    initial: string;
+    era: string;
+    title: string;
+    image: string;
+  }
 > = {
   tesla: {
     name: "Tesla",
     fullName: "Nikola Tesla",
     initial: "T",
     era: "1856–1943",
+    title: "Inventor & Visionary",
+    image: teslaPng,
   },
   lincoln: {
     name: "Lincoln",
     fullName: "Abraham Lincoln",
     initial: "L",
     era: "1809–1865",
+    title: "16th US President",
+    image: lincolnPng,
   },
   einstein: {
     name: "Einstein",
     fullName: "Albert Einstein",
     initial: "E",
     era: "1879–1955",
+    title: "Theoretical Physicist",
+    image: einsteinPng,
   },
   gandhi: {
     name: "Gandhi",
     fullName: "Mahatma Gandhi",
     initial: "G",
     era: "1869–1948",
+    title: "Father of the Nation",
+    image: gandhiPng,
   },
   cleopatra: {
     name: "Cleopatra",
     fullName: "Cleopatra VII",
     initial: "C",
     era: "69–30 BC",
+    title: "Queen of Egypt",
+    image: cleopatraPng,
   },
 };
 
@@ -57,7 +79,7 @@ function RippleRings() {
             height: "100%",
             top: 0,
             left: 0,
-            animationDelay: `${i * 0.6}s`,
+            animationDelay: `${i * 0.65}s`,
           }}
         />
       ))}
@@ -87,7 +109,6 @@ export default function Chat() {
           id: `${Date.now()}-${Math.random()}`,
           role: msg.source === "user" ? "user" : "agent",
           text: msg.message,
-          timestamp: new Date(),
         },
       ]);
     },
@@ -98,7 +119,11 @@ export default function Chat() {
           : typeof err === "string"
             ? err
             : "Unknown error";
-      if (message.toLowerCase().includes("permission") || message.toLowerCase().includes("denied") || message.toLowerCase().includes("notallowed")) {
+      if (
+        message.toLowerCase().includes("permission") ||
+        message.toLowerCase().includes("denied") ||
+        message.toLowerCase().includes("notallowed")
+      ) {
         setErrorMsg(
           "The spirits cannot hear you. Allow microphone access and try again."
         );
@@ -111,16 +136,12 @@ export default function Chat() {
   const status = conversation.status;
   const isSpeaking = conversation.isSpeaking;
 
-  // Scroll transcript to bottom
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [transcript]);
 
-  // Redirect if unknown figure
   useEffect(() => {
-    if (!meta) {
-      navigate("/");
-    }
+    if (!meta) navigate("/");
   }, [meta, navigate]);
 
   const startConversation = useCallback(async () => {
@@ -128,7 +149,6 @@ export default function Chat() {
     setErrorMsg(null);
 
     try {
-      // Request mic permission first
       await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       setErrorMsg(
@@ -138,12 +158,12 @@ export default function Chat() {
     }
 
     try {
-      const res = await fetch(`/api/signed-url?figure=${encodeURIComponent(figure)}`);
+      const res = await fetch(
+        `/api/signed-url?figure=${encodeURIComponent(figure)}`
+      );
       if (!res.ok) {
         const data = (await res.json()) as { error?: string };
-        setErrorMsg(
-          data.error ?? "The beyond is unreachable. Try again."
-        );
+        setErrorMsg(data.error ?? "The beyond is unreachable. Try again.");
         return;
       }
       const { signedUrl } = (await res.json()) as { signedUrl: string };
@@ -187,10 +207,27 @@ export default function Chat() {
       className="min-h-screen flex flex-col"
       style={{ background: "#080808", color: "#e8d9b5" }}
     >
+      {/* Background */}
+      <div
+        className="fixed inset-0 z-0"
+        style={{
+          backgroundImage: `url(${bgHero})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+        }}
+      />
+      <div
+        className="fixed inset-0 z-0"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(8,8,8,0.8) 0%, rgba(8,8,8,0.92) 100%)",
+        }}
+      />
+
       {/* TOP BAR */}
       <header
-        className="flex items-center justify-between px-4 md:px-8 py-4 border-b"
-        style={{ borderColor: "#2a1f10" }}
+        className="relative z-10 flex items-center justify-between px-4 md:px-8 py-4 border-b"
+        style={{ borderColor: "#2a1f10", background: "rgba(8,6,3,0.7)", backdropFilter: "blur(8px)" }}
       >
         <div className="flex items-center gap-4">
           <button
@@ -200,62 +237,64 @@ export default function Chat() {
           >
             ← DEADRINGER
           </button>
-          <div
-            className="hidden md:block w-px h-5"
-            style={{ background: "#3a2a15" }}
-          />
-          <h1
-            className="hidden md:block text-lg font-bold tracking-widest"
-            style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
-          >
-            {meta.fullName.toUpperCase()}
-          </h1>
+          <div className="hidden md:block w-px h-5" style={{ background: "#3a2a15" }} />
+          <div className="hidden md:flex items-center gap-3">
+            <img
+              src={meta.image}
+              alt={meta.fullName}
+              className="w-8 h-8 rounded-full object-cover object-top border"
+              style={{ borderColor: "#8a6e2f" }}
+            />
+            <h1
+              className="text-base font-bold tracking-widest"
+              style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
+            >
+              {meta.fullName.toUpperCase()}
+            </h1>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
-          {/* Status indicator */}
-          <div className="flex items-center gap-2">
-            {isConnected ? (
-              <>
-                <div
-                  className="dot-active w-2.5 h-2.5 rounded-full"
-                  style={{ background: "#22c55e" }}
-                />
-                <span
-                  className="text-xs tracking-widest hidden sm:block"
-                  style={{ color: "#22c55e", fontFamily: "'Cinzel', serif" }}
-                >
-                  SESSION ACTIVE
-                </span>
-              </>
-            ) : isConnecting ? (
-              <>
-                <div
-                  className="w-2.5 h-2.5 rounded-full animate-pulse"
-                  style={{ background: "#c9a84c" }}
-                />
-                <span
-                  className="text-xs tracking-widest hidden sm:block"
-                  style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
-                >
-                  SUMMONING
-                </span>
-              </>
-            ) : (
-              <>
-                <div
-                  className="w-2.5 h-2.5 rounded-full"
-                  style={{ background: "#8b0000" }}
-                />
-                <span
-                  className="text-xs tracking-widest hidden sm:block"
-                  style={{ color: "#8b0000", fontFamily: "'Cinzel', serif" }}
-                >
-                  DISCONNECTED
-                </span>
-              </>
-            )}
-          </div>
+          {isConnected ? (
+            <div className="flex items-center gap-2">
+              <div
+                className="dot-active w-2.5 h-2.5 rounded-full"
+                style={{ background: "#22c55e" }}
+              />
+              <span
+                className="text-xs tracking-widest hidden sm:block"
+                style={{ color: "#22c55e", fontFamily: "'Cinzel', serif" }}
+              >
+                SESSION ACTIVE
+              </span>
+            </div>
+          ) : isConnecting ? (
+            <div className="flex items-center gap-2">
+              <div
+                className="w-2.5 h-2.5 rounded-full animate-pulse"
+                style={{ background: "#c9a84c" }}
+              />
+              <span
+                className="text-xs tracking-widest hidden sm:block"
+                style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
+              >
+                SUMMONING
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <div
+                className="w-2.5 h-2.5 rounded-full"
+                style={{ background: "#8b0000" }}
+              />
+              <span
+                className="text-xs tracking-widest hidden sm:block"
+                style={{ color: "#8b0000", fontFamily: "'Cinzel', serif" }}
+              >
+                DISCONNECTED
+              </span>
+            </div>
+          )}
 
           {isConnected && (
             <button
@@ -274,75 +313,89 @@ export default function Chat() {
       </header>
 
       {/* MAIN AREA */}
-      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <main className="relative z-10 flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* Center — Avatar */}
-        <div className="flex-1 flex flex-col items-center justify-center p-6 md:p-12">
-          {/* Avatar */}
-          <div className="relative flex items-center justify-center mb-8">
-            {/* Ripple rings (only when speaking) */}
+        <div className="flex-1 flex flex-col items-center justify-center p-6 md:p-10">
+          {/* Portrait + ripple */}
+          <div className="relative flex items-center justify-center mb-7">
+            {/* Ripple rings when speaking */}
             {isConnected && isSpeaking && (
               <div
                 className="absolute"
-                style={{ width: 180, height: 180 }}
+                style={{ width: 220, height: 220, borderRadius: "50%" }}
               >
                 <RippleRings />
               </div>
             )}
 
-            {/* Circle */}
+            {/* Circular portrait */}
             <div
-              className={`w-36 h-36 md:w-44 md:h-44 rounded-full flex items-center justify-center border-2 relative z-10 ${avatarClass}`}
+              className={`relative z-10 rounded-full overflow-hidden border-2 ${avatarClass}`}
               style={{
-                background:
-                  isConnected && isSpeaking
-                    ? "rgba(201, 168, 76, 0.12)"
-                    : "rgba(201, 168, 76, 0.06)",
+                width: 180,
+                height: 180,
                 borderColor: "#c9a84c",
+                boxShadow:
+                  isConnected && isSpeaking
+                    ? "0 0 50px rgba(201,168,76,0.8), 0 0 100px rgba(201,168,76,0.3)"
+                    : isConnected
+                      ? "0 0 25px rgba(201,168,76,0.35)"
+                      : "0 0 15px rgba(201,168,76,0.15)",
               }}
             >
-              <span
-                className="text-5xl md:text-6xl font-bold"
+              <img
+                src={meta.image}
+                alt={meta.fullName}
+                className="w-full h-full object-cover object-top"
+                style={{ filter: "sepia(10%) contrast(1.05)" }}
+              />
+              {/* Vignette overlay */}
+              <div
+                className="absolute inset-0 rounded-full"
                 style={{
-                  color: "#c9a84c",
-                  fontFamily: "'Cinzel', serif",
+                  background:
+                    "radial-gradient(circle, transparent 50%, rgba(0,0,0,0.4) 100%)",
                 }}
-              >
-                {meta.initial}
-              </span>
+              />
             </div>
           </div>
 
-          {/* Figure name */}
+          {/* Figure info */}
           <h2
-            className="text-2xl md:text-3xl font-bold tracking-widest mb-1"
+            className="text-2xl md:text-3xl font-bold tracking-widest mb-0.5"
             style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
           >
             {meta.fullName.toUpperCase()}
           </h2>
           <p
+            className="text-xs tracking-widest mb-1"
+            style={{ color: "#8a6e2f", fontFamily: "'Cinzel', serif" }}
+          >
+            {meta.title}
+          </p>
+          <p
             className="text-sm tracking-widest mb-6"
-            style={{ color: "#8a6e2f" }}
+            style={{ color: "#5a4a30" }}
           >
             {meta.era}
           </p>
 
           {/* Status text */}
           <p
-            className="text-base md:text-lg italic mb-8"
+            className="text-base md:text-lg italic mb-7 transition-all duration-500"
             style={{ color: isConnected ? "#c9a84c" : "#7a6850" }}
           >
             {statusText}
           </p>
 
-          {/* Error message */}
+          {/* Error */}
           {errorMsg && (
             <div
-              className="mb-6 px-6 py-3 rounded border text-center max-w-sm"
+              className="mb-5 px-6 py-3 rounded border text-center max-w-sm"
               style={{
                 borderColor: "#8b0000",
                 background: "rgba(139, 0, 0, 0.15)",
-                color: "#ff6b6b",
-                fontFamily: "'Crimson Text', serif",
+                color: "#ff7070",
               }}
             >
               {errorMsg}
@@ -351,54 +404,49 @@ export default function Chat() {
 
           {/* Start button */}
           {isDisconnected && (
-            <button
-              onClick={startConversation}
-              className="summon-btn px-10 py-4 text-base font-bold tracking-widest rounded border transition-all duration-300"
-              style={{
-                background: "rgba(201, 168, 76, 0.1)",
-                borderColor: "#c9a84c",
-                color: "#c9a84c",
-                fontFamily: "'Cinzel', serif",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background =
-                  "rgba(201, 168, 76, 0.25)";
-                (e.currentTarget as HTMLButtonElement).style.color = "#fff";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background =
-                  "rgba(201, 168, 76, 0.1)";
-                (e.currentTarget as HTMLButtonElement).style.color = "#c9a84c";
-              }}
-            >
-              START CONVERSATION
-            </button>
+            <>
+              <button
+                onClick={startConversation}
+                className="summon-btn px-12 py-4 text-sm font-bold tracking-widest rounded border transition-all duration-300 mb-3"
+                style={{
+                  background: "rgba(201, 168, 76, 0.1)",
+                  borderColor: "#c9a84c",
+                  color: "#c9a84c",
+                  fontFamily: "'Cinzel', serif",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background =
+                    "rgba(201, 168, 76, 0.22)";
+                  (e.currentTarget as HTMLButtonElement).style.color = "#fff";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background =
+                    "rgba(201, 168, 76, 0.1)";
+                  (e.currentTarget as HTMLButtonElement).style.color = "#c9a84c";
+                }}
+              >
+                START CONVERSATION
+              </button>
+              <p
+                className="text-sm italic"
+                style={{ color: "#4a3a25" }}
+              >
+                Allow microphone access when prompted
+              </p>
+            </>
           )}
 
-          {/* Mic note */}
-          {isDisconnected && (
-            <p
-              className="mt-4 text-sm italic"
-              style={{ color: "#5a4a30" }}
-            >
-              Allow microphone access when prompted
-            </p>
-          )}
-
-          {/* Active session info */}
+          {/* Active hint */}
           {isConnected && (
             <div
-              className="mt-4 px-6 py-3 rounded border text-center"
+              className="mt-2 px-6 py-3 rounded border text-center"
               style={{
                 borderColor: "#3a2a15",
                 background: "rgba(201, 168, 76, 0.04)",
               }}
             >
-              <p
-                className="text-sm tracking-wider"
-                style={{ color: "#8a6e2f" }}
-              >
-                HOLD TO SPEAK — Speak naturally, {meta.name} is listening
+              <p className="text-sm tracking-wider" style={{ color: "#8a6e2f" }}>
+                Speak naturally — {meta.name} will respond
               </p>
             </div>
           )}
@@ -409,9 +457,11 @@ export default function Chat() {
           className="lg:w-80 xl:w-96 flex flex-col border-t lg:border-t-0 lg:border-l"
           style={{
             borderColor: "#2a1f10",
-            background: "rgba(10, 6, 2, 0.8)",
+            background: "rgba(6,4,1,0.82)",
+            backdropFilter: "blur(10px)",
           }}
         >
+          {/* Panel header */}
           <div
             className="px-4 py-3 border-b flex items-center gap-2"
             style={{ borderColor: "#2a1f10" }}
@@ -420,29 +470,31 @@ export default function Chat() {
               className="text-xs tracking-widest font-bold"
               style={{ color: "#8a6e2f", fontFamily: "'Cinzel', serif" }}
             >
-              TRANSCRIPT
+              SÉANCE TRANSCRIPT
             </span>
             {transcript.length > 0 && (
-              <span
-                className="text-xs"
-                style={{ color: "#5a4a30" }}
-              >
-                ({transcript.length} exchanges)
+              <span className="text-xs" style={{ color: "#4a3a25" }}>
+                · {transcript.length} exchanges
               </span>
             )}
           </div>
 
           <div
-            className="flex-1 overflow-y-auto transcript-scroll p-4 space-y-3"
-            style={{ maxHeight: "calc(100vh - 200px)" }}
+            className="flex-1 overflow-y-auto transcript-scroll p-4 space-y-4"
+            style={{ maxHeight: "calc(100vh - 140px)" }}
           >
             {transcript.length === 0 ? (
-              <p
-                className="text-sm italic text-center mt-8"
-                style={{ color: "#4a3a25" }}
-              >
-                The séance has not yet begun...
-              </p>
+              <div className="flex flex-col items-center mt-10 text-center gap-3">
+                <img
+                  src={meta.image}
+                  alt={meta.fullName}
+                  className="w-16 h-16 rounded-full object-cover object-top opacity-30"
+                  style={{ border: "1px solid #5a4a30" }}
+                />
+                <p className="text-sm italic" style={{ color: "#3a2a15" }}>
+                  The séance has not yet begun...
+                </p>
+              </div>
             ) : (
               transcript.map((entry) => (
                 <div
@@ -451,28 +503,39 @@ export default function Chat() {
                     entry.role === "user" ? "items-end" : "items-start"
                   }`}
                 >
-                  <span
-                    className="text-xs mb-1 tracking-wider"
-                    style={{
-                      color: entry.role === "user" ? "#7a8090" : "#8a6e2f",
-                      fontFamily: "'Cinzel', serif",
-                    }}
-                  >
-                    {entry.role === "user" ? "YOU" : meta.name.toUpperCase()}
-                  </span>
+                  <div className="flex items-center gap-2 mb-1">
+                    {entry.role === "agent" && (
+                      <img
+                        src={meta.image}
+                        alt={meta.name}
+                        className="w-5 h-5 rounded-full object-cover object-top"
+                        style={{ border: "1px solid #8a6e2f" }}
+                      />
+                    )}
+                    <span
+                      className="text-xs tracking-wider"
+                      style={{
+                        color:
+                          entry.role === "user" ? "#7a8090" : "#8a6e2f",
+                        fontFamily: "'Cinzel', serif",
+                      }}
+                    >
+                      {entry.role === "user" ? "YOU" : meta.name.toUpperCase()}
+                    </span>
+                  </div>
                   <div
-                    className="max-w-[85%] px-3 py-2 rounded text-sm"
+                    className="max-w-[88%] px-3 py-2 rounded text-sm leading-relaxed"
                     style={{
                       background:
                         entry.role === "user"
-                          ? "rgba(80, 80, 100, 0.25)"
-                          : "rgba(201, 168, 76, 0.08)",
+                          ? "rgba(70,75,100,0.22)"
+                          : "rgba(201,168,76,0.07)",
                       border:
                         entry.role === "user"
-                          ? "1px solid rgba(80,80,100,0.3)"
-                          : "1px solid rgba(201,168,76,0.2)",
+                          ? "1px solid rgba(80,80,110,0.25)"
+                          : "1px solid rgba(201,168,76,0.18)",
                       color:
-                        entry.role === "user" ? "#c8d0e0" : "#c9a84c",
+                        entry.role === "user" ? "#b8c0d0" : "#d4aa5a",
                     }}
                   >
                     {entry.text}

@@ -1,60 +1,71 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { useLocation } from "wouter";
+import teslaPng from "@/assets/tesla.png";
+import lincolnPng from "@/assets/lincoln.png";
+import einsteinPng from "@/assets/einstein.png";
+import gandhiPng from "@/assets/gandhi.png";
+import cleopatraPng from "@/assets/cleopatra.png";
+import bgHero from "@/assets/bg-hero.png";
 
 const FIGURES = [
   {
     id: "tesla",
-    name: "Nikola Tesla",
+    name: "Tesla",
+    fullName: "Nikola Tesla",
     years: "1856–1943",
     title: "Inventor & Visionary",
-    initial: "T",
+    image: teslaPng,
     description: "Master of electricity, prophet of the wireless age",
   },
   {
     id: "lincoln",
-    name: "Abraham Lincoln",
+    name: "Lincoln",
+    fullName: "Abraham Lincoln",
     years: "1809–1865",
     title: "16th US President",
-    initial: "L",
+    image: lincolnPng,
     description: "Uniter of a nation, abolisher of slavery",
   },
   {
     id: "einstein",
-    name: "Albert Einstein",
+    name: "Einstein",
+    fullName: "Albert Einstein",
     years: "1879–1955",
     title: "Theoretical Physicist",
-    initial: "E",
+    image: einsteinPng,
     description: "Architect of relativity, philosopher of the cosmos",
   },
   {
     id: "gandhi",
-    name: "Mahatma Gandhi",
+    name: "Gandhi",
+    fullName: "Mahatma Gandhi",
     years: "1869–1948",
     title: "Father of the Nation",
-    initial: "G",
+    image: gandhiPng,
     description: "Champion of nonviolence, liberator of India",
   },
   {
     id: "cleopatra",
-    name: "Cleopatra VII",
+    name: "Cleopatra",
+    fullName: "Cleopatra VII",
     years: "69–30 BC",
     title: "Queen of Egypt",
-    initial: "C",
+    image: cleopatraPng,
     description: "Last pharaoh, ruler of the ancient world",
   },
 ];
 
-const NUM_PARTICLES = 30;
+const NUM_PARTICLES = 35;
 
 function Particles() {
   return (
     <div className="particles-container">
       {Array.from({ length: NUM_PARTICLES }).map((_, i) => {
-        const size = Math.random() * 4 + 1;
+        const size = Math.random() * 3 + 1;
         const left = Math.random() * 100;
-        const duration = Math.random() * 15 + 10;
-        const delay = Math.random() * 15;
-        const drift = (Math.random() - 0.5) * 120;
+        const duration = Math.random() * 18 + 10;
+        const delay = Math.random() * 18;
+        const drift = (Math.random() - 0.5) * 100;
         return (
           <div
             key={i}
@@ -86,131 +97,166 @@ export default function Landing() {
 
   return (
     <div className="relative min-h-screen" style={{ background: "#080808" }}>
+      {/* Background hero image with overlay */}
+      <div
+        className="fixed inset-0 z-0"
+        style={{
+          backgroundImage: `url(${bgHero})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
+      {/* Dark overlay gradient */}
+      <div
+        className="fixed inset-0 z-0"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(8,8,8,0.72) 0%, rgba(8,8,8,0.85) 40%, rgba(8,8,8,0.97) 100%)",
+        }}
+      />
+
       <Particles />
 
-      <div className="relative z-10 flex flex-col items-center px-4 py-12 md:py-20">
+      <div className="relative z-10 flex flex-col items-center px-4 py-12 md:py-16">
         {/* Header */}
         <div className="text-center mb-4">
           <div className="gold-divider w-48 mx-auto mb-8" />
           <h1
-            className="title-flicker font-serif text-6xl md:text-8xl lg:text-9xl font-black tracking-widest mb-4"
-            style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
+            className="title-flicker font-serif font-black tracking-widest mb-4"
+            style={{
+              color: "#c9a84c",
+              fontFamily: "'Cinzel', serif",
+              fontSize: "clamp(3rem, 12vw, 9rem)",
+              lineHeight: 1,
+            }}
           >
             DEADRINGER
           </h1>
-          <div className="gold-divider w-64 mx-auto mb-6" />
+          <div className="gold-divider w-64 mx-auto mb-5" />
           <p
-            className="text-xl md:text-2xl tracking-[0.3em] uppercase mb-2"
-            style={{ color: "#8a6e2f", fontFamily: "'Cinzel', serif" }}
+            className="tracking-[0.4em] uppercase"
+            style={{
+              color: "#8a6e2f",
+              fontFamily: "'Cinzel', serif",
+              fontSize: "clamp(0.75rem, 2vw, 1.1rem)",
+            }}
           >
             The Dead Have Answers
           </p>
           <p
-            className="text-base md:text-lg max-w-lg mx-auto mt-4 italic"
-            style={{ color: "#a09070" }}
+            className="text-base md:text-lg max-w-xl mx-auto mt-5 italic leading-relaxed"
+            style={{ color: "#9a8860" }}
           >
-            Step beyond the veil. Speak with those who shaped history. Their
-            voices echo still.
+            Step beyond the veil. Speak with those who shaped history.
+            <br />
+            Their voices echo still.
           </p>
         </div>
 
-        {/* Subtitle decoration */}
-        <div className="flex items-center gap-4 my-8">
-          <div className="gold-divider flex-1 w-16" />
-          <span style={{ color: "#c9a84c", fontSize: "20px" }}>✦</span>
-          <div className="gold-divider flex-1 w-16" />
+        {/* Ornament */}
+        <div className="flex items-center gap-4 my-10">
+          <div className="gold-divider w-24" />
+          <span style={{ color: "#c9a84c", fontSize: "18px" }}>✦</span>
+          <div className="gold-divider w-24" />
         </div>
 
         {/* Figure Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 max-w-7xl w-full mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 max-w-7xl w-full">
           {FIGURES.map((fig) => (
             <div
               key={fig.id}
-              className="figure-card rounded-lg p-6 flex flex-col items-center text-center cursor-pointer"
-              style={{ minHeight: 280 }}
+              className="figure-card rounded-lg overflow-hidden flex flex-col cursor-pointer group"
+              style={{ minHeight: 380 }}
+              onClick={() => handleSummon(fig.id)}
             >
-              {/* Avatar circle */}
+              {/* Portrait image */}
               <div
-                className="w-20 h-20 rounded-full flex items-center justify-center mb-4 border"
-                style={{
-                  background: "rgba(201, 168, 76, 0.08)",
-                  borderColor: "#8a6e2f",
-                  boxShadow: "0 0 20px rgba(201, 168, 76, 0.2)",
-                }}
+                className="relative overflow-hidden"
+                style={{ height: 220, flexShrink: 0 }}
               >
-                <span
-                  className="text-3xl font-bold"
+                <img
+                  src={fig.image}
+                  alt={fig.fullName}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  style={{ filter: "sepia(20%) contrast(1.05)" }}
+                />
+                {/* Gradient overlay at bottom of image */}
+                <div
+                  className="absolute inset-0"
                   style={{
-                    color: "#c9a84c",
+                    background:
+                      "linear-gradient(180deg, transparent 40%, rgba(15,10,5,0.95) 100%)",
+                  }}
+                />
+                {/* Years badge */}
+                <div
+                  className="absolute bottom-2 right-3 text-xs tracking-widest"
+                  style={{
+                    color: "#8a6e2f",
                     fontFamily: "'Cinzel', serif",
                   }}
                 >
-                  {fig.initial}
-                </span>
+                  {fig.years}
+                </div>
               </div>
 
-              {/* Name */}
-              <h2
-                className="text-lg font-bold mb-1 tracking-wide"
-                style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
-              >
-                {fig.name.split(" ")[0].toUpperCase()}
-              </h2>
-              <p
-                className="text-xs tracking-widest mb-1"
-                style={{ color: "#8a6e2f" }}
-              >
-                {fig.years}
-              </p>
-              <p
-                className="text-sm mb-2"
-                style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
-              >
-                {fig.title}
-              </p>
-              <p
-                className="text-sm italic mb-6 flex-1"
-                style={{ color: "#7a6850" }}
-              >
-                {fig.description}
-              </p>
+              {/* Card text content */}
+              <div className="flex flex-col flex-1 p-5 items-center text-center">
+                <h2
+                  className="text-base font-bold tracking-widest mb-0.5"
+                  style={{ color: "#c9a84c", fontFamily: "'Cinzel', serif" }}
+                >
+                  {fig.fullName.toUpperCase()}
+                </h2>
+                <p
+                  className="text-xs tracking-wide mb-2"
+                  style={{ color: "#c9a84c99", fontFamily: "'Cinzel', serif" }}
+                >
+                  {fig.title}
+                </p>
+                <p
+                  className="text-sm italic mb-5 flex-1 leading-snug"
+                  style={{ color: "#7a6850" }}
+                >
+                  {fig.description}
+                </p>
 
-              {/* Summon button */}
-              <button
-                onClick={() => handleSummon(fig.id)}
-                className="summon-btn w-full py-3 text-sm font-bold tracking-widest rounded border transition-all duration-300"
-                style={{
-                  background: "rgba(201, 168, 76, 0.1)",
-                  borderColor: "#c9a84c",
-                  color: "#c9a84c",
-                  fontFamily: "'Cinzel', serif",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.background =
-                    "rgba(201, 168, 76, 0.25)";
-                  (e.currentTarget as HTMLButtonElement).style.color = "#fff";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.background =
-                    "rgba(201, 168, 76, 0.1)";
-                  (e.currentTarget as HTMLButtonElement).style.color = "#c9a84c";
-                }}
-              >
-                SUMMON
-              </button>
+                {/* Summon button */}
+                <button
+                  className="summon-btn w-full py-2.5 text-xs font-bold tracking-widest rounded border transition-all duration-300"
+                  style={{
+                    background: "rgba(201, 168, 76, 0.08)",
+                    borderColor: "#c9a84c",
+                    color: "#c9a84c",
+                    fontFamily: "'Cinzel', serif",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background =
+                      "rgba(201, 168, 76, 0.22)";
+                    (e.currentTarget as HTMLButtonElement).style.color = "#fff";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background =
+                      "rgba(201, 168, 76, 0.08)";
+                    (e.currentTarget as HTMLButtonElement).style.color = "#c9a84c";
+                  }}
+                >
+                  SUMMON
+                </button>
+              </div>
             </div>
           ))}
         </div>
 
-        {/* Footer note */}
+        {/* Footer */}
         <div className="mt-16 text-center">
-          <div className="gold-divider w-48 mx-auto mb-6" />
+          <div className="gold-divider w-48 mx-auto mb-5" />
           <p
             className="text-sm italic tracking-wider"
-            style={{ color: "#5a4a30" }}
+            style={{ color: "#4a3a25" }}
           >
-            Powered by ElevenLabs Conversational AI · Allow microphone access
-            when prompted
+            Powered by ElevenLabs Conversational AI &middot; Allow microphone access when prompted
           </p>
         </div>
       </div>
