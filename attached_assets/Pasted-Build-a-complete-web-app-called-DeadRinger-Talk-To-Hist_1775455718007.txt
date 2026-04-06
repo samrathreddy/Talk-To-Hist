@@ -1,0 +1,167 @@
+Build a complete web app called "DeadRinger - Talk To History".
+
+## WHAT THIS APP DOES
+Users open the app, pick a historical figure, click "Summon", and have 
+a REAL-TIME LIVE VOICE CONVERSATION with them. Like a phone call. 
+No typing. No button pressing. Just speak and the historical figure 
+speaks back instantly. Powered by ElevenLabs Conversational AI 
+WebRTC + React SDK.
+
+## TECH STACK
+- React + Vite (frontend)
+- Tailwind CSS (styling)
+- @elevenlabs/react (live voice SDK) 
+- Express.js (backend for signed URLs)
+- No database needed
+
+## INSTALL THESE PACKAGES
+npm install @elevenlabs/react @elevenlabs/client express cors dotenv
+
+## ENVIRONMENT VARIABLES (I will fill these in Replit Secrets)
+ELEVENLABS_API_KEY=
+TESLA_AGENT_ID=
+LINCOLN_AGENT_ID=
+EINSTEIN_AGENT_ID=
+GANDHI_AGENT_ID=
+CLEOPATRA_AGENT_ID=
+
+## BACKEND — server.js
+Create an Express server with ONE route:
+
+GET /api/signed-url?figure=tesla
+- Reads the correct agent ID from env based on figure name
+- Calls https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id={agentId}
+- Headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY }
+- Returns { signedUrl: "wss://..." } to the frontend
+- Never expose the API key to frontend
+
+Figure to agent ID mapping:
+tesla → TESLA_AGENT_ID
+lincoln → LINCOLN_AGENT_ID
+einstein → EINSTEIN_AGENT_ID
+gandhi → GANDHI_AGENT_ID
+cleopatra → CLEOPATRA_AGENT_ID
+
+## FRONTEND PAGES
+
+### Page 1 — Landing Page (/)
+Dark gothic homepage with:
+- Title: "DEADRINGER" in massive dramatic font
+- Subtitle: "The Dead Have Answers"
+- Animated floating particles in background (dust/smoke effect)
+- 5 figure cards in a grid:
+
+  TESLA | 1856–1943 | Inventor & Visionary
+  LINCOLN | 1809–1865 | 16th US President
+  EINSTEIN | 1879–1955 | Theoretical Physicist
+  GANDHI | 1869–1948 | Father of the Nation
+  CLEOPATRA | 69–30 BC | Queen of Egypt
+
+- Each card has:
+  * Figure name and years in gold text
+  * Glowing gold border that pulses on hover
+  * A "SUMMON" button
+  * Clicking summon navigates to /chat/[figurename]
+
+### Page 2 — Live Voice Chat (/chat/:figure)
+This is the main experience. Layout:
+
+TOP BAR:
+- Figure name on left
+- Green pulsing dot + "SESSION ACTIVE" when connected
+- Red dot + "DISCONNECTED" when not
+- "END SESSION" button top right
+
+CENTER (main area):
+- Large circular avatar with figure initial or icon
+- Dramatic flickering glow effect around avatar
+- When AGENT IS SPEAKING: avatar pulses gold, animated sound 
+  wave rings expand outward, text shows "Tesla is speaking..."
+- When AGENT IS LISTENING: avatar dim, text shows 
+  "Tesla is listening..."
+- When CONNECTING: text shows "Summoning Tesla from the beyond..."
+
+BOTTOM:
+- One big "HOLD TO SPEAK" button (but actually ElevenLabs handles 
+  mic automatically — button just triggers startSession on first press)
+- "START CONVERSATION" button if not yet connected
+- Microphone permission note: "Allow microphone access when prompted"
+
+CONVERSATION TRANSCRIPT (side panel or below):
+- Shows real-time transcript of what user said and what figure said
+- User text in white, figure text in gold
+- Scrollable
+
+## ELEVENLABS REACT SDK INTEGRATION
+Use @elevenlabs/react exactly like this:
+```jsx
+import { useConversation } from '@elevenlabs/react'
+
+const conversation = useConversation({
+  onConnect: () => console.log('Connected'),
+  onDisconnect: () => console.log('Disconnected'),
+  onMessage: (message) => {
+    // add to transcript
+  },
+  onError: (error) => console.error(error),
+})
+
+// To start:
+const startConversation = async () => {
+  const res = await fetch(`/api/signed-url?figure=${figureName}`)
+  const { signedUrl } = await res.json()
+  await conversation.startSession({ signedUrl })
+}
+
+// To end:
+await conversation.endSession()
+
+// Status:
+conversation.status // 'connected' | 'connecting' | 'disconnected'
+conversation.isSpeaking // true when agent is speaking
+```
+
+Wrap the entire app in <ConversationProvider> from @elevenlabs/react
+
+## DESIGN SYSTEM
+- Background: #080808 (near black)
+- Primary gold: #c9a84c
+- Dark gold: #8a6e2f
+- Crimson: #8b0000
+- Font for titles: 'Cinzel' from Google Fonts (gothic/historical)
+- Font for body: 'Crimson Text' from Google Fonts
+- Card background: rgba(15, 10, 5, 0.95)
+- Gold border: 1px solid #c9a84c
+- Glow effect: box-shadow: 0 0 20px rgba(201, 168, 76, 0.4)
+- All hover states: increase glow intensity
+
+## ANIMATIONS
+- Landing page: floating dust particles (CSS keyframes)
+- Figure cards: gold border pulse on hover
+- Avatar when speaking: ripple rings expanding outward
+- Avatar when listening: slow dim pulse
+- Connecting state: flickering effect
+
+## ERROR STATES (keep gothic theme)
+- Mic denied: "The spirits cannot hear you. Allow microphone access."
+- Connection failed: "The beyond is unreachable. Try again."
+- API error: "The séance was interrupted. Refresh to retry."
+
+## ROUTING
+Use React Router:
+- / → Landing page
+- /chat/tesla → Tesla chat
+- /chat/lincoln → Lincoln chat
+- /chat/einstein → Einstein chat
+- /chat/gandhi → Gandhi chat
+- /chat/cleopatra → Cleopatra chat
+
+## FINAL REQUIREMENTS
+- Fully mobile responsive
+- Works on Chrome and Safari
+- Microphone permission requested BEFORE startSession is called
+- Audio plays automatically (no user gesture needed after first click)
+- Transcript updates in real time as conversation happens
+- Production ready and deployable on Replit
+- No TypeScript errors, no console errors
+- README with setup instructions
